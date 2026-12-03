@@ -1,6 +1,7 @@
 package inspector
 
 import (
+	"database/sql"
 	"fmt"
 
 	"github.com/ekobayong/gorm-model-generator/internal/model"
@@ -78,7 +79,8 @@ func (i *MySQLInspector) GetColumns(tableName string) ([]model.Column, error) {
 	defer rows.Close()
 
 	for rows.Next() {
-		var colName, dataType, isNullable, colKey, comment string
+		var colName, dataType, isNullable, colKey string
+		var comment sql.NullString
 		if err := rows.Scan(&colName, &dataType, &isNullable, &colKey, &comment); err != nil {
 			return nil, err
 		}
@@ -88,7 +90,7 @@ func (i *MySQLInspector) GetColumns(tableName string) ([]model.Column, error) {
 			DataType:     dataType,
 			IsNullable:   isNullable == "YES",
 			IsPrimaryKey: colKey == "PRI",
-			Comment:      comment,
+			Comment:      comment.String,
 		}
         
         // Map to Go types (simple mapping for now)
@@ -126,11 +128,18 @@ func (i *MySQLInspector) GetForeignKeys(tableName string) ([]model.ForeignKey, e
     defer rows.Close()
 
     for rows.Next() {
-        var fk model.ForeignKey
-        if err := rows.Scan(&fk.ConstraintName, &fk.ColumnName, &fk.RefTableName, &fk.RefColumnName, &fk.OnUpdate, &fk.OnDelete); err != nil {
+        var constraintName, columnName, refTable, refColumn, onUpdate, onDelete sql.NullString
+        if err := rows.Scan(&constraintName, &columnName, &refTable, &refColumn, &onUpdate, &onDelete); err != nil {
             return nil, err
         }
-        fks = append(fks, fk)
+        fks = append(fks, model.ForeignKey{
+            ConstraintName: constraintName.String,
+            ColumnName:     columnName.String,
+            RefTableName:   refTable.String,
+            RefColumnName:  refColumn.String,
+            OnUpdate:       onUpdate.String,
+            OnDelete:       onDelete.String,
+        })
     }
 
     return fks, nil

@@ -1,6 +1,7 @@
 package inspector
 
 import (
+	"database/sql"
 	"fmt"
 
 	"github.com/ekobayong/gorm-model-generator/internal/model"
@@ -99,7 +100,8 @@ func (i *PostgresInspector) GetColumns(tableName string) ([]model.Column, error)
     }
 
 	for rows.Next() {
-		var colName, dataType, isNullable, colDefault string
+		var colName, dataType, isNullable string
+		var colDefault sql.NullString
 		if err := rows.Scan(&colName, &dataType, &isNullable, &colDefault); err != nil {
 			return nil, err
 		}
@@ -149,11 +151,18 @@ func (i *PostgresInspector) GetForeignKeys(tableName string) ([]model.ForeignKey
     defer rows.Close()
 
     for rows.Next() {
-        var fk model.ForeignKey
-        if err := rows.Scan(&fk.ConstraintName, &fk.ColumnName, &fk.RefTableName, &fk.RefColumnName, &fk.OnUpdate, &fk.OnDelete); err != nil {
+        var constraintName, columnName, refTable, refColumn, onUpdate, onDelete sql.NullString
+        if err := rows.Scan(&constraintName, &columnName, &refTable, &refColumn, &onUpdate, &onDelete); err != nil {
             return nil, err
         }
-        fks = append(fks, fk)
+        fks = append(fks, model.ForeignKey{
+            ConstraintName: constraintName.String,
+            ColumnName:     columnName.String,
+            RefTableName:   refTable.String,
+            RefColumnName:  refColumn.String,
+            OnUpdate:       onUpdate.String,
+            OnDelete:       onDelete.String,
+        })
     }
 
     return fks, nil
