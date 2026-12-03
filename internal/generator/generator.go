@@ -6,8 +6,8 @@ import (
 	"strings"
 	"text/template"
 
-	"github.com/ekobayong/gorm-model-generator/internal/config"
-	"github.com/ekobayong/gorm-model-generator/internal/model"
+	"github.com/potchara-msu/gorm-model-generator/internal/config"
+	"github.com/potchara-msu/gorm-model-generator/internal/model"
 
 	"github.com/iancoleman/strcase"
 )

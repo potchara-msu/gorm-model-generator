@@ -3,6 +3,8 @@
 [![Go Report Card](https://goreportcard.com/badge/github.com/ekobayong/gorm-model-generator)](https://goreportcard.com/report/github.com/ekobayong/gorm-model-generator)
 [![License](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
 
+This is a fork of [ekobayong/gorm-model-generator](https://github.com/ekobayong/gorm-model-generator) that fixes a PostgreSQL crash when `information_schema.columns.column_default` is NULL (columns without a default value).
+
 A CLI tool to automatically generate [GORM](https://gorm.io/) models (structs) from an existing database schema.
 Built with Go, intended to be a lightweight alternative to `sea-orm-cli` for the Go ecosystem.
 
@@ -61,9 +63,9 @@ gorm-model-generator generate -u "user:pass@tcp(localhost:3306)/dbname"
 
 **PostgreSQL:**
 ```bash
-./gorm-model-generator generate \
+gorm-model-generator generate \
   -d postgres \
-  -u "host=localhost user=postgres password=secret dbname=my_app port=5432 sslmode=disable" \
+  -u "host=localhost user=postgres password=$PGPASSWORD dbname=my_app port=5432 sslmode=disable" \
   -o ./db/models
 ```
 

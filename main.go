@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/ekobayong/gorm-model-generator/cmd"
+	"github.com/potchara-msu/gorm-model-generator/cmd"
 )
 
 func main() {

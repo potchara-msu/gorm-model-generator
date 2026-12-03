@@ -4,7 +4,7 @@ import (
 	"database/sql"
 	"fmt"
 
-	"github.com/ekobayong/gorm-model-generator/internal/model"
+	"github.com/potchara-msu/gorm-model-generator/internal/model"
 
 	"gorm.io/gorm"
 )

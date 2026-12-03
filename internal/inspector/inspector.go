@@ -1,7 +1,7 @@
 package inspector
 
 import (
-	"github.com/ekobayong/gorm-model-generator/internal/model"
+	"github.com/potchara-msu/gorm-model-generator/internal/model"
 )
 
 // Inspector defines the interface for database inspection

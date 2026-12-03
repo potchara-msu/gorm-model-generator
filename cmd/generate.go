@@ -4,9 +4,9 @@ import (
 	"fmt"
 	"log"
 
-	"github.com/ekobayong/gorm-model-generator/internal/config"
-	"github.com/ekobayong/gorm-model-generator/internal/generator"
-	"github.com/ekobayong/gorm-model-generator/internal/inspector"
+	"github.com/potchara-msu/gorm-model-generator/internal/config"
+	"github.com/potchara-msu/gorm-model-generator/internal/generator"
+	"github.com/potchara-msu/gorm-model-generator/internal/inspector"
 
 	"github.com/spf13/cobra"
 	"gorm.io/driver/mysql"

@@ -1,4 +1,4 @@
-module github.com/ekobayong/gorm-model-generator
+module github.com/potchara-msu/gorm-model-generator
 
 go 1.25.5
 
