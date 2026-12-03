@@ -10,6 +10,7 @@ import (
 	"github.com/potchara-msu/gorm-model-generator/internal/model"
 
 	"github.com/iancoleman/strcase"
+	"github.com/jinzhu/inflection"
 )
 
 type Generator struct {
@@ -36,7 +37,7 @@ func (g *Generator) Generate(tables []model.Table) error {
 	}
 
 	for _, table := range enrichedTables {
-		filename := filepath.Join(g.Config.OutputDirectory, table.Name+".go")
+		filename := filepath.Join(g.Config.OutputDirectory, strcase.ToSnake(table.GoName)+".go")
 		f, err := os.Create(filename)
 		if err != nil {
 			return err
@@ -61,15 +62,23 @@ func (g *Generator) Generate(tables []model.Table) error {
 	return nil
 }
 
+func singularGoName(tableName string) string {
+	return strcase.ToCamel(inflection.Singular(tableName))
+}
+
+func pluralGoName(tableName string) string {
+	return strcase.ToCamel(inflection.Plural(inflection.Singular(tableName)))
+}
+
 func (g *Generator) processTables(tables []model.Table) []model.Table {
 	tableMap := make(map[string]*model.Table)
 	for i := range tables {
+		tables[i].GoName = singularGoName(tables[i].Name)
 		tableMap[tables[i].Name] = &tables[i]
 	}
 
 	for i := range tables {
 		t := &tables[i]
-		t.GoName = strcase.ToCamel(t.Name)
 
 		// Linking Foreign Keys
 		for _, fk := range t.ForeignKeys {
@@ -79,53 +88,41 @@ func (g *Generator) processTables(tables []model.Table) []model.Table {
 			}
 
 			// Add "Belongs To" relation to current table
-			// e.g. User belongs to Company
-			relationName := strcase.ToCamel(fk.RefTableName)
-            // Trim "s" if plural? naive approach for now
-            if strings.HasSuffix(relationName, "s") {
-                relationName = strings.TrimSuffix(relationName, "s")
-            }
-            
+			// e.g. Employee belongs to Department
 			t.Relations = append(t.Relations, model.Relation{
-				Name:         relationName,
-				Type:         "BelongsTo",
-				OtherType:    strcase.ToCamel(refTable.Name),
-				ForeignKey:   strcase.ToCamel(fk.ColumnName),
-				References:   strcase.ToCamel(fk.RefColumnName),
+				Name:       refTable.GoName,
+				Type:       "BelongsTo",
+				OtherType:  refTable.GoName,
+				ForeignKey: strcase.ToCamel(fk.ColumnName),
+				References: strcase.ToCamel(fk.RefColumnName),
 			})
 
 			// Add "Has Many" relation to referenced table
-			// e.g. Company has many Users
-            hasManyName := strcase.ToCamel(t.Name)
-            // Ensure plural for HasMany
-             if !strings.HasSuffix(hasManyName, "s") {
-                hasManyName += "s"
-            }
-
+			// e.g. Department has many Employees
 			refTable.Relations = append(refTable.Relations, model.Relation{
-				Name:       hasManyName,
+				Name:       pluralGoName(t.Name),
 				Type:       "HasMany",
 				OtherType:  t.GoName,
 				ForeignKey: strcase.ToCamel(fk.ColumnName),
 				References: strcase.ToCamel(fk.RefColumnName),
 			})
 		}
-        
-        // Fix up columns Go definitions
-        for j := range t.Columns {
-            col := &t.Columns[j]
-            col.GoName = strcase.ToCamel(col.Name)
-            if col.Name == "id" {
-                col.GoName = "ID"
-            }
-            // ID fix for FKs e.g. company_id -> CompanyID
-             if strings.HasSuffix(col.GoName, "Id") {
-                col.GoName = strings.TrimSuffix(col.GoName, "Id") + "ID"
-            }
-        }
+
+		// Fix up columns Go definitions
+		for j := range t.Columns {
+			col := &t.Columns[j]
+			col.GoName = strcase.ToCamel(col.Name)
+			if col.Name == "id" {
+				col.GoName = "ID"
+			}
+			// ID fix for FKs e.g. company_id -> CompanyID
+			if strings.HasSuffix(col.GoName, "Id") {
+				col.GoName = strings.TrimSuffix(col.GoName, "Id") + "ID"
+			}
+		}
 	}
-    
-    return tables
+
+	return tables
 }
 
 func detectImports(t model.Table) []string {
